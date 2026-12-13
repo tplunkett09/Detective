@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case of the Vanished Ledger</title>
+<meta name="claude:search" content="A camera detective game where the crime happened in the player's own room. The player photographs real objects around them, such as a window, a lamp or something red, to collect evidence, then sets the evidence on a real table in augmented reality, reads the clues and accuses one of four suspects. It looks like a case file under ultraviolet forensic light, on a deep oxblood ground. Similar to a mystery kit or escape-room puzzle played with your phone camera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0f14;--bg2:#3b1820;--card:#f4efe6;--ink:#1c1416;--lt:#f7ece8;--mut:#d6b9b9;--uv:#62f0e2;--hot:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--lt);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Special Elite",Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em}
+button,.btn{font:600 16px "Work Sans",sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--uv);color:#062a27;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--lt);border:1.5px solid var(--mut)}
+button:focus-visible,.btn:focus-within{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+main{max-width:1100px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,#4a1c26,var(--bg) 70%);display:grid;place-items:center;padding:24px;text-align:center}
+#intro[hidden]{display:none}
+#intro .in{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:up .8s ease-out}
+#intro h1{font-size:clamp(30px,8vw,44px)}
+#intro p{margin:0;color:var(--mut);font-size:17px}
+#intro .stamp{font-family:"Special Elite",serif;color:var(--hot);border:2px solid var(--hot);padding:4px 12px;transform:rotate(-4deg);font-size:15px}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+<div id="intro" role="dialog" aria-label="Case briefing">
+  <div class="in">
+    <div class="stamp">Case file 001</div>
+    <h1>A thief was in your room last night.</h1>
+    <p>The family ledger is gone, but the evidence is still here. Your phone camera is the crime lab. Find the clues and name the thief.</p>
+    <button id="begin">Begin investigation</button>
+  </div>
+</div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:20px 0 8px}
+.hero h1{font-size:clamp(34px,7vw,52px)}
+.hero p{color:var(--mut);max-width:60ch}
+.lens{width:100%;max-width:440px;justify-self:center}
+.sweep{animation:sw 4s ease-in-out infinite alternate}
+@keyframes sw{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.lens{max-width:300px;order:-1}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+</style>
+<section class="hero" id="hero">
+  <div>
+    <h1>The case of the vanished ledger</h1>
+    <p>Last night a thief slipped into <b>the very room you're sitting in</b> and took the Marlow family ledger. The evidence is still here. Use your camera to collect it, read what the lab finds, and name the culprit.</p>
+    <div class="row">
+      <button id="start">Open the case file</button>
+      <button class="ghost" id="reset" hidden>Start over</button>
+    </div>
+  </div>
+  <svg class="lens" viewBox="0 0 400 300" role="img" aria-label="A magnifying lens sweeping over a room, revealing a glowing handprint">
+    <defs><clipPath id="cl"><circle cx="200" cy="140" r="92"/></clipPath>
+      <radialGradient id="g"><stop offset="0" stop-color="#62f0e2" stop-opacity=".35"/><stop offset="1" stop-color="#62f0e2" stop-opacity="0"/></radialGradient></defs>
+    <rect x="20" y="40" width="360" height="220" rx="6" fill="#3b1820"/>
+    <rect x="50" y="70" width="90" height="110" fill="#4b2029" stroke="#6d3440" stroke-width="4"/>
+    <line x1="95" y1="70" x2="95" y2="180" stroke="#6d3440" stroke-width="4"/><line x1="50" y1="125" x2="140" y2="125" stroke="#6d3440" stroke-width="4"/>
+    <rect x="230" y="160" width="130" height="70" fill="#4b2029"/><rect x="290" y="110" width="8" height="50" fill="#6d3440"/><path d="M270 110h48l-10-26h-28z" fill="#6d3440"/>
+    <rect x="20" y="230" width="360" height="30" fill="#4b2029"/>
+    <g class="sweep">
+      <g clip-path="url(#cl)"><rect x="100" y="40" width="200" height="200" fill="url(#g)"/>
+        <g fill="#62f0e2" opacity=".9"><ellipse cx="185" cy="150" rx="16" ry="20"/><rect x="168" y="112" width="7" height="28" rx="3.5"/><rect x="178" y="106" width="7" height="32" rx="3.5"/><rect x="188" y="108" width="7" height="30" rx="3.5"/><rect x="198" y="116" width="7" height="26" rx="3.5"/><rect x="204" y="142" width="7" height="20" rx="3.5" transform="rotate(30 207 152)"/></g></g>
+      <circle cx="200" cy="140" r="92" fill="none" stroke="#f4efe6" stroke-width="10"/>
+      <rect x="262" y="208" width="22" height="80" rx="8" fill="#f4efe6" transform="rotate(-40 273 248)"/>
+    </g>
+  </svg>
+</section>
+
+<style>
+#game[hidden]{display:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{flex:none;background:var(--bg2);color:var(--lt);min-height:44px}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink)}
+.pane[hidden]{display:none}
+.meter{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:6px 0 16px}
+.meter i{display:block;height:100%;background:var(--uv);width:0;transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);color:var(--ink);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card h3{font-size:22px}
+.card .tag{font-size:13px;color:#7a5a5e;font-weight:600}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#ddd}
+.card.done{box-shadow:inset 0 0 0 3px var(--uv)}
+.clue{background:#e9fbf8;border-left:4px solid #13a596;padding:8px 10px;border-radius:6px;font-size:15px}
+.lab{font-style:italic;font-size:14px;color:#5a4346}
+.sus .face{width:64px;height:64px}
+.sus.out{opacity:.45}
+.sus .x{font:600 14px "Work Sans";color:#990f2b}
+.note{color:var(--mut);font-size:14px}
+a.ar{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:10px;background:#2a0f14;color:#62f0e2;font-weight:700;text-decoration:none;padding:8px 14px}
+a.ar img{width:28px;height:28px}
+.res a.ar{margin-top:10px}
+</style>
+<section id="game" hidden>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-p="ev" aria-selected="true">Evidence</button>
+    <button role="tab" data-p="su">Suspects</button>
+    <button role="tab" data-p="nb">Notebook</button>
+    <button role="tab" data-p="ac">Accuse</button>
+  </nav>
+  <div class="pane" id="ev">
+    <h2>Collect the evidence</h2>
+    <div class="note" id="prog"></div>
+    <div class="meter"><i id="bar"></i></div>
+    <div class="grid" id="evg"></div>
+  </div>
+  <div class="pane" id="su" hidden>
+    <h2>The four suspects</h2>
+    <p class="note">Everyone below had a key to this room last night. Tap a name to cross them off as you rule them out.</p>
+    <div class="grid" id="sug"></div>
+  </div>
+  <div class="pane" id="nb" hidden>
+    <h2>Detective's notebook</h2>
+    <div id="nbl" class="grid"></div>
+  </div>
+  <div class="pane" id="ac" hidden>
+    <h2>Make your accusation</h2>
+    <p class="note" id="acn"></p>
+    <div class="grid" id="acg"></div>
+  </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dl{padding:18px;display:flex;flex-direction:column;gap:12px}
+.dl h3{font-size:24px}
+.view{position:relative;border-radius:10px;overflow:hidden;background:#111;aspect-ratio:4/3;display:grid;place-items:center;color:#aaa;font-size:14px}
+.view img,.view video{width:100%;height:100%;object-fit:cover}
+.scan::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,#62f0e266,transparent);animation:scan 1.2s linear infinite}
+@keyframes scan{from{top:-30%}to{top:100%}}
+.dl .row{margin:0}
+.dl input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.res{padding:10px;border-radius:8px;font-size:15px}
+.res.ok{background:#e9fbf8}.res.no{background:#ffe8ea}
+</style>
+<dialog id="dlg"><div class="dl">
+  <div class="tag" id="dtag"></div>
+  <h3 id="dtitle"></h3>
+  <p id="dask" style="margin:0"></p>
+  <div class="view" id="view">No photo yet</div>
+  <div class="row">
+    <label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="cam"></label>
+    <label class="btn ghost">Pick from photos<input type="file" accept="image/*" id="lib"></label>
+    <button class="ghost" id="live" hidden>Live lens</button>
+    <button id="snap" hidden>Snap</button>
+  </div>
+  <div id="res"></div>
+  <div class="row">
+    <button class="ghost" id="hint">I'm stuck</button>
+    <button class="ghost" id="close">Close</button>
+  </div>
+</div></dialog>
+
+<dialog id="end"><div class="dl" id="endb"></div></dialog>
+
+<script>
+{
+const EV=[
+ {id:'entry',title:'Point of entry',ask:'The thief came in through a window or a door. Photograph the window or door in your room that they used.',
+  check:'a window, door, door handle, latch or window frame',hint:'Any window, door or door handle in view will do. Get close to the latch or handle.',
+  clue:'Fresh scratches sit low on the latch, about chest height on a small adult. Whoever forced it was short, or crouching with a tool.',kind:'any'},
+ {id:'light',title:'The lamp they used',ask:'The thief read the ledger by lamplight. Photograph a lamp, bulb or other light source in your room.',
+  check:'a lamp, light bulb, ceiling light, screen glowing or other light source',hint:'Point the camera at any light that is switched on. A phone flashlight or a TV screen counts too.',
+  clue:'The bulb was still warm when the lab arrived. Working back from how fast it cools, it was switched off at about 11:40 pm.',kind:'bright'},
+ {id:'fiber',title:'A red thread',ask:'A red fibre was caught on the latch. Photograph something red in your room so the lab can compare the shade.',
+  check:'a clearly red object or fabric',hint:'Look for clothing, a book cover, a cup, packaging. Fill most of the frame with the red thing.',
+  clue:'Match found: the fibre is knitted wool, deep red. It came from gloves or a scarf, not a coat.',kind:'red'},
+ {id:'smudge',title:'The smudge',ask:'A greasy print was left on something shiny. Photograph a mirror, a window pane or a glossy screen.',
+  check:'a mirror, glass, window pane, glossy screen or other reflective surface',hint:'A switched-off phone or TV screen, a mirror or a glass will work.',
+  clue:'The palm print shows a thumb on the right side of the hand. The thief was left-handed.',kind:'any'},
+ {id:'seat',title:'Where they waited',ask:'Someone sat and waited before the theft. Photograph a cushion, pillow, sofa, bed or chair.',
+  check:'a cushion, pillow, sofa, bed, chair seat or soft fabric furniture',hint:'Any chair, bed or pillow nearby works.',
+  clue:'Tucked in the fabric: short grey cat hairs. The thief lives with a cat, or came straight from one.',kind:'any'},
+ {id:'paper',title:'The torn note',ask:'A scrap of paper was left behind. Photograph any printed or handwritten words in your room.',
+  check:'printed or handwritten text, such as a book, label, letter, sign or packaging',hint:'A book spine, a food label or a receipt will do. Get the words in focus.',
+  clue:'Half of a ferry ticket: "...PIER 4, DEPARTS 12:15 AM". The thief planned to leave town by boat just after midnight.',kind:'any'}
+];
+const SU=[
+ {id:'ada',name:'Ada Finch',role:'Courier who delivered the ledger',c:'#c84a5a',facts:['Tall, about 6 ft 1 in','Right-handed','Wears a red wool scarf','No pets; allergic to cats'],
+  why:'Ada is right-handed and tall, and the smudge was left-handed.'},
+ {id:'bram',name:'Bram Kettle',role:'Locksmith who fitted the latch',c:'#6a7a86',facts:['Short, about 5 ft 4 in','Left-handed','Always in grey; owns no red clothing','Has a ferry pass for Pier 4'],
+  why:'Bram owns nothing red, and the fibre was red wool.'},
+ {id:'celia',name:'Celia Moss',role:'Neighbour across the hall',c:'#8a5fa8',facts:['Short, about 5 ft 3 in','Left-handed','Owns a grey cat called Pepper','Phone records: on a call from 11:25 to 11:55 pm, in a café across town'],
+  why:'Celia was across town on a recorded call at 11:40, when the lamp went off.'},
+ {id:'dorian',name:'Dorian Vale',role:'Nephew, cut out of the will',c:'#2e8f84',facts:['Short, about 5 ft 5 in','Left-handed','Knits his own red wool gloves','Feeds the neighbour\'s grey cat every evening'],
+  why:''}
+];
+const CULPRIT='dorian';
+const $=s=>document.querySelector(s);
+const AR=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})();
+const CUBE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#62f0e2" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z"/><path d="M4 9.5 16 16l12-6.5M16 16v13"/></svg>');
+const arLink=e=>{if(!AR)return '';const i=EV.indexOf(e),L=String.fromCharCode(65+i);
+  const h='#callToAction='+encodeURIComponent('Back to the case')+'&checkoutTitle='+encodeURIComponent('Exhibit '+L+': '+e.title)+'&checkoutSubtitle='+encodeURIComponent('Walk around it. Look closely.')+'&allowsContentScaling=0';
+  return `<a class="ar" rel="ar" href="models/${e.id}.usdz${h}"><img src="${CUBE}" alt="">See it on your table</a>`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={got:{},lab:{},out:{},solved:false};
+const thumbs={};
+try{const v=JSON.parse(localStorage.getItem('vl-state')||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('vl-state',JSON.stringify(S))}catch(e){}};
+let sample=null;
+(async()=>{try{const sm=await claude.use('sample');if(sm){const l=await sm.limits();if(l&&l.images)sample=sm}}catch(e){}})();
+
+const face=c=>`<svg class="face" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${c}"/><circle cx="32" cy="26" r="12" fill="#f4efe6"/><path d="M12 58c3-14 37-14 40 0" fill="#f4efe6"/><rect x="18" y="12" width="28" height="6" rx="2" fill="#1c1416"/><rect x="22" y="4" width="20" height="10" rx="2" fill="#1c1416"/></svg>`;
+
+function render(){
+  const n=Object.keys(S.got).length;
+  $('#prog').textContent=`${n} of ${EV.length} pieces of evidence collected`;
+  $('#bar').style.width=(n/EV.length*100)+'%';
+  $('#evg').innerHTML=EV.map((e,i)=>{const d=S.got[e.id];return `<div class="card ${d?'done':''}">
+    <div class="tag">Exhibit ${String.fromCharCode(65+i)}${d?' · collected':''}</div><h3>${esc(e.title)}</h3>
+    ${d&&thumbs[e.id]?`<img src="${thumbs[e.id]}" alt="Your photo for ${esc(e.title)}">`:''}
+    ${d?`<div class="clue">${esc(e.clue)}</div>${S.lab[e.id]?`<div class="lab">Lab note: ${esc(S.lab[e.id])}</div>`:''}${arLink(e)}`:`<p style="margin:0">${esc(e.ask)}</p>`}
+    <button data-e="${e.id}" class="${d?'ghost':''}" style="${d?'color:var(--ink);border-color:#9b8486':''}">${d?'Retake photo':'Collect with camera'}</button></div>`}).join('');
+  $('#sug').innerHTML=SU.map(s=>`<div class="card sus ${S.out[s.id]?'out':''}">
+    ${face(s.c)}<h3>${esc(s.name)}</h3><div class="tag">${esc(s.role)}</div>
+    <ul style="margin:0;padding-left:18px">${s.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+    <button class="ghost" data-x="${s.id}" style="color:var(--ink);border-color:#9b8486">${S.out[s.id]?'Put back on the list':'Rule out'}</button>
+    ${S.out[s.id]?'<div class="x">Ruled out</div>':''}</div>`).join('');
+  const got=EV.filter(e=>S.got[e.id]);
+  $('#nbl').innerHTML=got.length?got.map(e=>`<div class="card"><div class="tag">${esc(e.title)}</div><div class="clue">${esc(e.clue)}</div>${arLink(e)}</div>`).join(''):'<p class="note">Nothing yet. Collect evidence and the lab\'s findings land here.</p>';
+  const ready=n>=4;
+  $('#acn').textContent=ready?(n<EV.length?'You can accuse now, but the missing exhibits might change your mind.':'All evidence is in. Who did it?'):`Collect at least 4 exhibits before accusing (you have ${n}).`;
+  $('#acg').innerHTML=SU.map(s=>`<div class="card sus">${face(s.c)}<h3>${esc(s.name)}</h3><button data-a="${s.id}" ${ready?'':'disabled'}>Accuse ${esc(s.name.split(' ')[0])}</button></div>`).join('');
+  $('#reset').hidden=!n;
+}
+
+document.querySelector('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
+$('#begin').onclick=()=>{$('#intro').hidden=true;$('#game').hidden=false;$('#start').focus()};
+$('#start').onclick=()=>{$('#game').hidden=false;$('#game').scrollIntoView({behavior:'smooth'})};
+$('#reset').onclick=()=>{S={got:{},lab:{},out:{},solved:false};for(const k in thumbs)delete thumbs[k];save();render()};
+if(Object.keys(S.got).length)$('#game').hidden=false;
+
+$('#game').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.e)openEv(b.dataset.e);
+  if(b.dataset.x){S.out[b.dataset.x]=!S.out[b.dataset.x];save();render()}
+  if(b.dataset.a)accuse(b.dataset.a)});
+
+let cur=null,stream=null;
+const dlg=$('#dlg');
+function openEv(id){cur=EV.find(e=>e.id===id);
+  $('#dtag').textContent='Exhibit '+String.fromCharCode(65+EV.indexOf(cur));
+  $('#dtitle').textContent=cur.title;$('#dask').textContent=cur.ask;
+  $('#view').textContent='No photo yet';$('#view').className='view';$('#res').innerHTML='';
+  $('#live').hidden=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||liveBlocked;$('#snap').hidden=true;
+  dlg.showModal();if(!$('#live').hidden)$('#live').click()}
+let liveBlocked=false;
+function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#snap').hidden=true}
+$('#close').onclick=()=>{stop();dlg.close()};
+dlg.addEventListener('close',stop);
+$('#hint').onclick=()=>{$('#res').innerHTML=`<div class="res ok"><b>Hint:</b> ${esc(cur.hint)}</div>`};
+$('#live').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;$('#view').innerHTML='';$('#view').append(v);$('#view').classList.add('scan');await v.play();$('#snap').hidden=false}
+  catch(e){liveBlocked=true;$('#live').hidden=true;$('#view').classList.remove('scan');$('#view').textContent='No photo yet'}};
+$('#snap').onclick=()=>{const v=$('#view video');if(!v)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);stop();$('#view').classList.remove('scan');analyse(c)};
+for(const id of ['#cam','#lib'])$(id).addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const bmp=await createImageBitmap(f);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;c.getContext('2d').drawImage(bmp,0,0);analyse(c)}
+  catch(e){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);analyse(c)};img.src=URL.createObjectURL(f)}});
+
+function shrink(src,max){const k=Math.min(1,max/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function local(c,kind){const s=shrink(c,64),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let red=0,bright=0,n=d.length/4;
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>110&&r>g*1.6&&r>b*1.5)red++;if(r+g+b>690)bright++}
+  if(kind==='red')return red/n>.08;if(kind==='bright')return bright/n>.02;return true}
+
+async function analyse(c){const ev=cur;const sm=shrink(c,900);const url=sm.toDataURL('image/jpeg',.8);
+  $('#view').innerHTML=`<img src="${url}" alt="Your photo">`;$('#view').classList.add('scan');
+  $('#res').innerHTML='<div class="res ok">The lab is examining your photo…</div>';
+  let ok=null,note='';
+  if(sample){try{const blob=await new Promise(r=>sm.toBlob(r,'image/jpeg',.8));
+    const prompt=`You are the forensic lab in a detective game. The player photographed their real room. Look at the attached photo and decide whether it clearly shows: ${ev.check}. Reply with JSON only: {"match": true or false, "seen": "the main thing you see, 2-5 words", "note": "one sentence in a dry 1940s lab-report voice that mentions a real visible detail of this photo (colour, position, texture). If no match, say what you see instead and what to photograph."}`;
+    let out;try{out=await sample.json(prompt,{images:[blob]})}catch(e){const r=await sample(prompt,{images:[blob]});out=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+    ok=!!out.match;note=String(out.note||'')}catch(e){ok=null}}
+  if(ok===null){ok=local(c,ev.kind);note=ok?'':(ev.kind==='red'?'Not enough red in that shot. Fill the frame with something red.':'Too dim to be a light source. Point at a light that is switched on.')}
+  $('#view').classList.remove('scan');
+  if(ok){S.got[ev.id]=true;if(note)S.lab[ev.id]=note;else delete S.lab[ev.id];thumbs[ev.id]=shrink(c,480).toDataURL('image/jpeg',.7);save();render();
+    $('#res').innerHTML=`<div class="res ok"><b>Evidence logged.</b> ${note?esc(note)+'<br>':''}<br><b>Finding:</b> ${esc(ev.clue)}${AR?'<br>Point your phone at a table or the floor to set the evidence down.':''}${arLink(ev)}</div>`}
+  else $('#res').innerHTML=`<div class="res no"><b>No match.</b> ${esc(note||'That doesn\'t look like it. Try again.')}</div>`}
+
+function accuse(id){const s=SU.find(x=>x.id===id),win=id===CULPRIT;S.solved=win;save();
+  $('#endb').innerHTML=win?`<h3>Case closed</h3><p>Dorian Vale is the only suspect who fits every exhibit: short enough for the low scratches, left-handed, wearing red wool gloves, covered in grey cat hair, and free at 11:40. The ferry ticket for 12:15 was his way out. Officers stopped him at Pier 4 with the ledger in his coat.</p>
+    <p><b>How the others were cleared</b></p><ul>${SU.filter(x=>x.why).map(x=>`<li>${esc(x.why)}</li>`).join('')}</ul><button id="ok">Back to the case file</button>`
+   :`<h3>Not quite, detective</h3><p>${esc(s.why)} Check your notebook again: one suspect fits every clue.</p><button id="ok">Keep investigating</button>`;
+  $('#end').showModal();$('#ok').onclick=()=>$('#end').close()}
+
+render();
+}
+</script>
+</body>
+</html>
