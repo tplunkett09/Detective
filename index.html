@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Case of the Vanished Ledger</title>
-<meta name="claude:search" content="A camera detective game where the crime happened in the player's own room. The player photographs real objects around them, such as a window, a light switch or something red, to collect evidence, then sets the evidence on a real table in augmented reality, reads the clues and accuses one of four suspects. It looks like a case file under ultraviolet forensic light, on a deep oxblood ground. Similar to a mystery kit or escape-room puzzle played with your phone camera.">
+<title>Camera Detective: Case Files</title>
+<meta name="claude:search" content="A camera detective game with several case files to pick from: a vanished ledger, a leaked group chat, a porch pirate and a leftover thief. The player photographs everyday objects around them to collect evidence, views the evidence on a real table in augmented reality, and accuses one of four suspects. It looks like a case file under ultraviolet forensic light, on a deep oxblood ground. Similar to a mystery kit or escape-room puzzle played with your phone camera.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -24,20 +24,37 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 <body>
 
 <style>
-#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,#4a1c26,var(--bg) 70%);display:grid;place-items:center;padding:24px;text-align:center}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#4a1c26,var(--bg) 70%);display:flex;overflow:auto;padding:40px 16px calc(32px + env(safe-area-inset-bottom));text-align:center}
 #intro[hidden]{display:none}
-#intro .in{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:up .8s ease-out}
+#intro .in{margin:auto;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:up .8s ease-out}
 #intro h1{font-size:clamp(30px,8vw,44px)}
 #intro p{margin:0;color:var(--mut);font-size:17px}
 #intro .stamp{font-family:"Special Elite",serif;color:var(--hot);border:2px solid var(--hot);padding:4px 12px;transform:rotate(-4deg);font-size:15px}
+.cases{display:grid;gap:12px;width:100%;margin-top:6px}
+.case{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;min-height:0;font-weight:400}
+.case .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.case .n{font-family:"Special Elite",serif;color:#990f2b;font-size:14px}
+.case .st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:#ece3d6;color:#5a4346;white-space:nowrap}
+.case .st.ok{background:#62f0e2;color:#062a27}.case .st.go{background:#ffd21f;color:#1c1416}
+.case h3{font-size:24px;margin:6px 0 2px}
+.case .t{font-size:13px;font-weight:600;color:#7a5a5e}
+.case p{color:#3b2a2d!important;font-size:15px!important;margin:6px 0 0!important}
+#intro button.ghost{color:var(--lt)}
 @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 </style>
-<div id="intro" role="dialog" aria-label="Case briefing">
-  <div class="in">
-    <div class="stamp">Case file 001</div>
-    <h1>A thief was in your room last night.</h1>
-    <p>The family ledger is gone, but the evidence is still here. Your phone camera is the crime lab. Find the clues and name the thief.</p>
+<div id="intro" role="dialog" aria-label="Case files">
+  <div class="in" id="pick">
+    <div class="stamp">Camera detective</div>
+    <h1>Case files</h1>
+    <p>Every case happened right where you are. Your phone camera is the crime lab. Pick a case to solve.</p>
+    <div class="cases" id="cases"></div>
+  </div>
+  <div class="in" id="brief" hidden>
+    <div class="stamp" id="bnum"></div>
+    <h1 id="bh"></h1>
+    <p id="bp"></p>
     <button id="begin">Begin investigation</button>
+    <button class="ghost" id="bback">Back to case files</button>
   </div>
 </div>
 
@@ -53,10 +70,11 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 </style>
 <section class="hero" id="hero">
   <div>
-    <h1>The case of the vanished ledger</h1>
-    <p>Last night a thief slipped into <b>the very room you're sitting in</b> and took the Marlow family ledger. The evidence is still here. Use your camera to collect it, read what the lab finds, and name the culprit.</p>
+    <h1 id="hh"></h1>
+    <p id="hp"></p>
     <div class="row">
       <button id="start">Open the case file</button>
+      <button class="ghost" id="allcases">All case files</button>
       <button class="ghost" id="reset" hidden>Start over</button>
     </div>
   </div>
@@ -193,43 +211,14 @@ dialog::backdrop{background:#0009}
 
 <script>
 {
-const EV=[
- {id:'entry',title:'Point of entry',ask:'The thief came in through a window or a door. Photograph the window or door in your room that they used.',
-  check:'a window, door, door handle, latch or window frame',hint:'Any window, door or door handle in view will do. Get close to the latch or handle.',
-  clue:'Fresh scratches sit low on the latch, about chest height on a small adult. Whoever forced it was short, or crouching with a tool.',kind:'any'},
- {id:'light',title:'The light switch',ask:'The thief turned the lights off on the way out. Photograph a light switch in your room.',
-  check:'a light switch, wall switch or wall plate',hint:'Look by the door you came in through, about waist to shoulder height.',
-  clue:'The smart meter logged the room going dark at exactly 11:40 pm. That is when the thief left.',kind:'any'},
- {id:'fiber',title:'A red thread',ask:'A red fibre was caught on the latch. Photograph anything red or pink so the lab can compare the shade.',
-  check:'a clearly red object or fabric',hint:'Try the kitchen: ketchup, a food box, a can or a towel. Clothing works too. Fill most of the frame with it.',
-  clue:'Match found: the fibre is knitted wool, deep red. It came from gloves or a scarf, not a coat.',kind:'red'},
- {id:'smudge',title:'The smudge',ask:'A greasy print was left on something shiny. Photograph a mirror, a window or a TV screen.',
-  check:'a mirror, glass, window pane, glossy screen or other reflective surface',hint:'A switched-off phone or TV screen, a mirror or a glass will work.',
-  clue:'The palm print shows a thumb on the right side of the hand. The thief was left-handed.',kind:'any'},
- {id:'seat',title:'Where they waited',ask:'Someone sat and waited before the theft. Photograph a cushion, pillow, sofa, bed or chair.',
-  check:'a cushion, pillow, sofa, bed, chair seat or soft fabric furniture',hint:'Any chair, bed or pillow nearby works.',
-  clue:'Tucked in the fabric: short grey cat hairs. The thief lives with a cat, or came straight from one.',kind:'any'},
- {id:'paper',title:'The torn note',ask:'A scrap of paper was left behind. Photograph any printed words: a box, a label, mail or a book.',
-  check:'printed or handwritten text, such as a book, label, letter, sign or packaging',hint:'A book spine, a food label or a receipt will do. Get the words in focus.',
-  clue:'Half of a ferry ticket: "...PIER 4, DEPARTS 12:15 AM". The thief planned to leave town by boat just after midnight.',kind:'any'}
-];
-const SU=[
- {id:'ada',name:'Ada Finch',role:'Courier who delivered the ledger',c:'#c84a5a',facts:['Tall, about 6 ft 1 in','Right-handed','Wears a red wool scarf','No pets; allergic to cats'],
-  why:'Ada is right-handed and tall, and the smudge was left-handed.'},
- {id:'bram',name:'Bram Kettle',role:'Locksmith who fitted the latch',c:'#6a7a86',facts:['Short, about 5 ft 4 in','Left-handed','Always in grey; owns no red clothing','Has a ferry pass for Pier 4'],
-  why:'Bram owns nothing red, and the fibre was red wool.'},
- {id:'celia',name:'Celia Moss',role:'Neighbour across the hall',c:'#8a5fa8',facts:['Short, about 5 ft 3 in','Left-handed','Owns a grey cat called Pepper','Phone records: on a call from 11:25 to 11:55 pm, in a café across town'],
-  why:'Celia was across town on a recorded call at 11:40, when the lights went off.'},
- {id:'dorian',name:'Dorian Vale',role:'Nephew, cut out of the will',c:'#2e8f84',facts:['Short, about 5 ft 5 in','Left-handed','Knits his own red wool gloves','Feeds the neighbour\'s grey cat every evening'],
-  why:''}
-];
-const CULPRIT='dorian';
+const CASES=[{"id": "ledger", "num": "001", "title": "The vanished ledger", "tag": "Classic whodunit", "hook": "A thief crept into your room at night and took the Marlow family ledger.", "briefH": "A thief was in your room last night.", "briefP": "The family ledger is gone, but the evidence is still here. Your phone camera is the crime lab. Find the clues and name the thief.", "culprit": "dorian", "winHead": "You got him.", "winText": "Dorian Vale was the thief. He's short enough for the low scratches, left-handed, wears red wool gloves, carries grey cat hair, and was free at 11:40. Officers caught him at Pier 4 with the ledger in his coat.", "ev": [{"id": "entry", "title": "Point of entry", "ask": "The thief came in through a window or a door. Photograph the window or door in your room that they used.", "check": "a window, door, door handle, latch or window frame", "hint": "Any window, door or door handle in view will do. Get close to the latch or handle.", "clue": "Fresh scratches sit low on the latch, about chest height on a small adult. Whoever forced it was short, or crouching with a tool.", "kind": "any", "line": "Scratches low on the latch: the thief was short."}, {"id": "light", "title": "The light switch", "ask": "The thief turned the lights off on the way out. Photograph a light switch in your room.", "check": "a light switch, wall switch or wall plate", "hint": "Look by the door you came in through, about waist to shoulder height.", "clue": "The smart meter logged the room going dark at exactly 11:40 pm. That is when the thief left.", "kind": "any", "line": "Smart meter: lights went off at 11:40 pm."}, {"id": "fiber", "title": "A red thread", "ask": "A red fibre was caught on the latch. Photograph anything red or pink so the lab can compare the shade.", "check": "a clearly red or pink object or fabric", "hint": "Try the kitchen: ketchup, a food box, a can or a towel. Clothing works too. Fill most of the frame with it.", "clue": "Match found: the fibre is knitted wool, deep red. It came from gloves or a scarf, not a coat.", "kind": "red", "line": "Knitted red wool, from gloves or a scarf."}, {"id": "smudge", "title": "The smudge", "ask": "A greasy print was left on something shiny. Photograph a mirror, a window or a TV screen.", "check": "a mirror, glass, window pane, glossy screen or other reflective surface", "hint": "A switched-off phone or TV screen, a mirror or a glass will work.", "clue": "The palm print shows a thumb on the right side of the hand. The thief was left-handed.", "kind": "any", "line": "Thumb on the right: a left-handed thief."}, {"id": "seat", "title": "Where they waited", "ask": "Someone sat and waited before the theft. Photograph a cushion, pillow, sofa, bed or chair.", "check": "a cushion, pillow, sofa, bed, chair seat or soft fabric furniture", "hint": "Any chair, bed or pillow nearby works.", "clue": "Tucked in the fabric: short grey cat hairs. The thief lives with a cat, or came straight from one.", "kind": "any", "line": "Short grey cat hairs in the cushion."}, {"id": "paper", "title": "The torn note", "ask": "A scrap of paper was left behind. Photograph any printed words: a box, a label, mail or a book.", "check": "printed or handwritten text, such as a book, label, letter, sign or packaging", "hint": "A book spine, a food label or a receipt will do. Get the words in focus.", "clue": "Half of a ferry ticket: \"...PIER 4, DEPARTS 12:15 AM\". The thief planned to leave town by boat just after midnight.", "kind": "any", "line": "Ferry ticket: Pier 4, departs 12:15 am."}], "suspects": [{"id": "ada", "name": "Ada Finch", "role": "Courier who delivered the ledger", "c": "#c84a5a", "facts": ["Tall, about 6 ft 1 in", "Right-handed", "Wears a red wool scarf", "No pets; allergic to cats"], "why": "Ada is right-handed and tall, and the smudge was left-handed."}, {"id": "bram", "name": "Bram Kettle", "role": "Locksmith who fitted the latch", "c": "#6a7a86", "facts": ["Short, about 5 ft 4 in", "Left-handed", "Always in grey; owns no red clothing", "Has a ferry pass for Pier 4"], "why": "Bram owns nothing red, and the fibre was red wool."}, {"id": "celia", "name": "Celia Moss", "role": "Neighbour across the hall", "c": "#8a5fa8", "facts": ["Short, about 5 ft 3 in", "Left-handed", "Owns a grey cat called Pepper", "Phone records: on a call from 11:25 to 11:55 pm, in a café across town"], "why": "Celia was across town on a recorded call at 11:40, when the lights went off."}, {"id": "dorian", "name": "Dorian Vale", "role": "Nephew, cut out of the will", "c": "#2e8f84", "facts": ["Short, about 5 ft 5 in", "Left-handed", "Knits his own red wool gloves", "Feeds the neighbour's grey cat every evening"], "why": ""}]}, {"id": "leak", "num": "002", "title": "The group chat leak", "tag": "Friends · Social media", "hook": "Someone screenshotted the friend group's private chat and posted it for everyone to see.", "briefH": "The group chat got leaked.", "briefP": "At 9:52 pm, a screenshot of the private chat \"No Adults Allowed\" showed up on a brand-new anonymous account. Four friends could have done it. Use your camera to pull the clues out of the evidence and expose the leaker.", "culprit": "tess", "winHead": "You got her.", "winText": "Tess Morgan leaked the chat. Her phone was in dark mode, at 4% and charging on Pizza Palace Wi-Fi. Its cracked back showed up in the burner account's mirror selfie, and the recovery email starts with t. She was upset about being left out of the weekend plans.", "ev": [{"id": "charger", "title": "The battery icon", "ask": "The leaked screenshot shows the leaker's battery. Photograph a phone charger or charging cable.", "check": "a phone charger, charging cable, power bank or wall plug", "hint": "Check beside a bed, a couch or the kitchen counter. Any cable or plug counts.", "clue": "The status bar in the screenshot shows 4% battery and charging. The leaker's phone was nearly dead and plugged in.", "kind": "any", "big": "4%  CHARGING", "line": "Leaker's phone: nearly dead, plugged in."}, {"id": "dark", "title": "Dark mode", "ask": "Photograph something black or very dark, like a TV that's off or a dark shirt, so the lab can match the screenshot's colours.", "check": "something mostly black or very dark", "hint": "A TV or laptop that's switched off works great. Fill most of the frame with it.", "clue": "The screenshot is in dark mode: black background, white text. Whoever took it keeps their phone in dark mode.", "kind": "dark", "big": "DARK MODE", "line": "Screenshot taken in dark mode."}, {"id": "mirror", "title": "The mirror selfie", "ask": "The burner account has one post: a mirror selfie. Photograph a mirror, a TV or a laptop screen.", "check": "a mirror, TV, laptop or other screen", "hint": "A bathroom mirror or any screen in the house works.", "clue": "In the burner's only post, a mirror selfie, the phone hides the face, but its back is badly cracked.", "kind": "any", "big": "CRACKED BACK", "line": "Burner selfie: phone back badly cracked."}, {"id": "cup", "title": "The status bar", "ask": "There's a soda cup in the selfie. Photograph any cup, glass or bottle.", "check": "a cup, mug, glass, can or bottle", "hint": "Any cup, mug, can or water bottle works.", "clue": "Zooming into the screenshot's status bar: the leaker was on Wi-Fi called PizzaPalace_Guest. They were at Pizza Palace at 9:52 pm.", "kind": "any", "big": "PizzaPalace_Guest", "line": "Leaker was on Pizza Palace Wi-Fi."}, {"id": "shoes", "title": "The shoes", "ask": "The selfie shows the leaker's shoes. Photograph a pair of shoes.", "check": "a shoe, sneaker, boot, sandal or slipper", "hint": "Check by the front door or in a closet.", "clue": "In the mirror selfie: white high-tops with green laces.", "kind": "any", "big": "WHITE HIGH-TOPS", "line": "Selfie shows white high-tops, green laces."}, {"id": "words", "title": "The recovery email", "ask": "Photograph any printed words: a box, a label, mail or a book.", "check": "printed or handwritten text, such as a book, label, letter or packaging", "hint": "A cereal box or the label on a bottle works. Get the words in focus.", "clue": "The burner account's password reset page shows its recovery email: t•••••@gmail.com.", "kind": "any", "big": "t•••••@gmail.com", "line": "Recovery email starts with t."}], "suspects": [{"id": "jordan", "name": "Jordan Reyes", "role": "Tess's best friend", "c": "#d0743c", "facts": ["Hates dark mode: \"it hurts my eyes\"", "Owns white high-tops with green laces", "Was at Pizza Palace until 10 pm", "Carries a power bank; phone never below 50%"], "why": "Jordan never uses dark mode, and the screenshot is in dark mode."}, {"id": "priya", "name": "Priya Shah", "role": "Group chat admin", "c": "#8a5fa8", "facts": ["Uses dark mode", "Phone back is cracked", "Home babysitting all night; the doorbell camera shows she never left", "Wears slides everywhere"], "why": "Priya was home all night, but the leaker was on Pizza Palace Wi-Fi."}, {"id": "marcus", "name": "Marcus Lee", "role": "Got roasted in the chat last week", "c": "#3c7fbf", "facts": ["Uses dark mode", "Was at Pizza Palace at 9:50 pm", "Got a brand-new phone yesterday, still in its plastic", "Charged his phone at the Pizza Palace counter"], "why": "Marcus's phone is brand new, and the burner selfie shows a badly cracked back."}, {"id": "tess", "name": "Tess Morgan", "role": "Left out of the weekend plans", "c": "#2e8f84", "facts": ["Uses dark mode", "Was at Pizza Palace until 10 pm", "Never fixed the cracked back of her phone", "Owns white high-tops with green laces"], "why": ""}]}, {"id": "porch", "num": "003", "title": "The porch pirate", "tag": "Neighbors · Online resale", "hook": "Limited-drop sneakers vanished from the porch minutes after the delivery driver left.", "briefH": "Your $400 sneakers got stolen.", "briefP": "Delivered at 3:14 pm. Gone by 3:30. The doorbell camera glitched at the worst moment, and four people were around the building that afternoon. Use your camera to piece together who took them.", "culprit": "devon", "winHead": "You got him.", "winText": "Devon Hayes took the sneakers. He got home at 3:10, used his key fob at 3:17, wore black knit gloves and size 11 sneakers, and listed the pair as dvn.kicks at 3:52. You got your shoes back, box and all.", "ev": [{"id": "door", "title": "The doorbell camera", "ask": "Photograph your front door, or any door.", "check": "a door, doorway, door handle or doorbell", "hint": "Any door in the house works. Get the handle in the shot.", "clue": "The doorbell camera's last frame before it glitched, at 3:21 pm: a gloved hand reaching for the box. It was taken between 3:14 and 3:21.", "kind": "any", "big": "3:14 – 3:21 PM", "line": "Box taken between 3:14 and 3:21 pm."}, {"id": "box", "title": "The empty box", "ask": "Photograph a cardboard box, a shipping bag or any packaging.", "check": "a cardboard box, shipping bag, mailer, or product packaging", "hint": "A cereal box, a shoebox or an old delivery box all count.", "clue": "The shipping box was dumped in the recycling, but the shoebox inside is gone. The thief kept the shoebox, which resale buyers expect.", "kind": "any", "big": "SHOEBOX KEPT", "line": "Shipping box dumped; shoebox kept for resale."}, {"id": "shoes", "title": "The doormat print", "ask": "Photograph a pair of shoes so the lab can compare the print.", "check": "a shoe, sneaker, boot, sandal or slipper", "hint": "Check by the front door or in a closet.", "clue": "A muddy print on the doormat: a men's size 11 sneaker.", "kind": "any", "big": "SIZE 11", "line": "Muddy sneaker print, men's size 11."}, {"id": "dark", "title": "Fibres on the tape", "ask": "Photograph something black or very dark so the lab can match the fibres.", "check": "something mostly black or very dark", "hint": "A dark jacket, a black bag or a TV that's off. Fill the frame with it.", "clue": "Black knit fibres were stuck to the packing tape. The thief wore black knit gloves.", "kind": "dark", "big": "BLACK KNIT GLOVES", "line": "Black knit fibres on the tape."}, {"id": "screen", "title": "The resale listing", "ask": "Photograph a phone, TV or laptop screen.", "check": "a phone, tablet, TV, laptop or computer screen", "hint": "Any screen works, on or off.", "clue": "At 3:52 pm a resale app listed the exact sneakers, still in the shoebox. The seller's name: dvn.kicks.", "kind": "any", "big": "dvn.kicks", "line": "Resale listing posted at 3:52 pm."}, {"id": "keys", "title": "The side gate", "ask": "Photograph a key, a set of keys or a keychain.", "check": "a key, keys, keychain, key fob or car key", "hint": "Check a hook by the door, a bowl or a bag.", "clue": "The side gate's log shows a resident key fob opened it at 3:17 pm. The thief lives in the building.", "kind": "any", "big": "FOB  3:17 PM", "line": "Resident key fob used at 3:17 pm."}], "suspects": [{"id": "carla", "name": "Carla Ruiz", "role": "Neighbor across the hall", "c": "#c84a5a", "facts": ["Lives in the building", "Grocery receipt and store camera: there from 3:02 to 3:41 pm", "Owns black knit gloves", "Complains about \"all these packages\""], "why": "Carla was at the grocery store from 3:02 to 3:41, and the box was taken between 3:14 and 3:21."}, {"id": "ray", "name": "Ray Okafor", "role": "Delivery driver", "c": "#d0743c", "facts": ["Dropped off the box at 3:14 pm", "Wears orange work gloves on every route", "Wears men's size 11", "Has no building key fob; buzzes in"], "why": "Ray wears orange work gloves and has no key fob, but the thief wore black knit gloves and used a resident fob."}, {"id": "kenzie", "name": "Kenzie Park", "role": "Your roommate", "c": "#8a5fa8", "facts": ["Lives in the building", "Home studying all afternoon", "Owns black knit gloves", "Wears women's size 7"], "why": "Kenzie wears a women's size 7, and the muddy print was a men's size 11."}, {"id": "devon", "name": "Devon Hayes", "role": "Teen upstairs", "c": "#2e8f84", "facts": ["Lives in the building", "Gets home from school at 3:10 pm", "Wears men's size 11 sneakers and black knit gloves", "Flips sneakers online"], "why": ""}]}, {"id": "fridge", "num": "004", "title": "The leftover thief", "tag": "Roommates · Kitchen", "hook": "Someone ate your clearly labeled leftovers from the shared fridge. Again.", "briefH": "Someone ate your leftovers.", "briefP": "Your box of shrimp pad thai, labeled with your name, vanished from the shared fridge between noon and 2 pm. Four people had access to the kitchen. Investigate and find out who owes you dinner.", "culprit": "jamie", "winHead": "You got them.", "winText": "Jamie Brooks ate your pad thai. Back from the gym at 12:31, Jamie opened the fridge at 12:40, picked out the cilantro, ate the shrimp and peanuts, and turned your label to the wall. Jamie owes you dinner.", "ev": [{"id": "fridge", "title": "The fridge log", "ask": "Photograph a fridge or freezer.", "check": "a refrigerator, freezer or mini fridge", "hint": "The kitchen fridge, inside or out, works.", "clue": "The smart fridge logged only one door opening between noon and 2 pm: 12:40 pm. That's when your pad thai vanished.", "kind": "any", "big": "12:40 PM", "line": "Only fridge opening: 12:40 pm."}, {"id": "fork", "title": "The fork", "ask": "Photograph a fork, a spoon or chopsticks.", "check": "a fork, spoon, knife, chopsticks or other utensil", "hint": "Try the kitchen drawer or the dish rack.", "clue": "A fork in the sink has peanut sauce on it. Whoever ate the pad thai ate the peanuts too.", "kind": "any", "big": "PEANUT SAUCE", "line": "Fork in the sink: peanut sauce."}, {"id": "trash", "title": "The trash", "ask": "Photograph a trash can or a recycling bin.", "check": "a trash can, garbage bin, recycling bin or wastebasket", "hint": "Under the sink or in a corner of the kitchen.", "clue": "Your empty container is in the trash, under a smoothie receipt from the gym down the street, stamped 12:31 pm.", "kind": "any", "big": "GYM  12:31 PM", "line": "Gym smoothie receipt on top: 12:31 pm."}, {"id": "green", "title": "The leftover garnish", "ask": "Photograph something green: a plant, a vegetable or green packaging.", "check": "something clearly green", "hint": "Lettuce, a houseplant, a green bottle or a towel. Fill most of the frame with it.", "clue": "Every bit of cilantro was picked out and left in a little pile on the counter. The thief hates cilantro.", "kind": "green", "big": "NO CILANTRO", "line": "Cilantro picked out and left behind."}, {"id": "sink", "title": "The drain", "ask": "Photograph a sink or a faucet.", "check": "a sink, faucet, tap or basin", "hint": "Kitchen or bathroom sink, either one.", "clue": "Shrimp tails in the sink drain. The thief eats seafood.", "kind": "any", "big": "SHRIMP TAILS", "line": "Shrimp tails in the drain."}, {"id": "label", "title": "The label", "ask": "Photograph any printed words: a box, a label or mail.", "check": "printed or handwritten text, such as a label, box, letter or packaging", "hint": "A food label or a cereal box works. Get the words in focus.", "clue": "Your container's label, with your name and \"DO NOT EAT\", was turned to face the wall. The thief knew whose it was.", "kind": "any", "big": "DO NOT EAT", "line": "Label turned to face the wall."}], "suspects": [{"id": "alex", "name": "Alex Kim", "role": "Roommate", "c": "#3c7fbf", "facts": ["Home all day working remotely", "Vegetarian for five years", "Puts cilantro on everything", "Eats peanut butter by the spoon"], "why": "Alex is vegetarian, and the thief left shrimp tails in the sink."}, {"id": "sam", "name": "Sam Ortiz", "role": "Roommate", "c": "#d0743c", "facts": ["Home on lunch break from 12:30", "Severe peanut allergy", "Hates cilantro", "Loves shrimp"], "why": "Sam has a severe peanut allergy, and the fork had peanut sauce on it."}, {"id": "riley", "name": "Riley Chen", "role": "Roommate who works nights", "c": "#8a5fa8", "facts": ["Eats anything", "Hates cilantro", "Sleep app: asleep from 8 am to 2:55 pm", "Thinks labels are \"more like suggestions\""], "why": "Riley's sleep app shows them asleep until 2:55, and the fridge was opened at 12:40."}, {"id": "jamie", "name": "Jamie Brooks", "role": "Alex's partner, \"just visiting\" a lot", "c": "#2e8f84", "facts": ["Went to the gym down the street at lunch", "Picks cilantro out of everything", "Eats shrimp and peanuts", "Knows everyone's food by now"], "why": ""}]}];
+let C=CASES[0],EV=C.ev,SU=C.suspects,CULPRIT=C.culprit;
 const $=s=>document.querySelector(s);
 const AR=(()=>{let r=false;try{r=document.createElement('a').relList.supports('ar')}catch(e){}return r||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)})();
 const CUBE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#62f0e2" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z"/><path d="M4 9.5 16 16l12-6.5M16 16v13"/></svg>');
 const arLink=e=>{if(!AR)return '';const i=EV.indexOf(e),L=String.fromCharCode(65+i);
   const h='#callToAction='+encodeURIComponent('Back to the case')+'&checkoutTitle='+encodeURIComponent('Exhibit '+L+': '+e.title)+'&checkoutSubtitle='+encodeURIComponent('Walk around it. Look closely.')+'&allowsContentScaling=0';
-  return `<a class="ar" rel="ar" href="models/${e.id}.usdz${h}"><img src="${CUBE}" alt="">See it on your table</a>`};
+  return `<a class="ar" rel="ar" href="models/${C.id}/${e.id}.usdz${h}"><img src="${CUBE}" alt="">See it on your table</a>`};
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
 function usdzZip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
@@ -289,7 +278,7 @@ ${tex?`  def Shader "St"
 }
 `}
 const texCache={};
-async function getTex(n){if(!texCache[n]){const r=await fetch('models/tex/'+n);if(!r.ok)throw new Error(n);texCache[n]=new Uint8Array(await r.arrayBuffer())}return texCache[n]}
+async function getTex(n){const u=n.startsWith('marker_')?'models/tex/'+n:'models/'+C.id+'/tex/'+n;if(!texCache[u]){const r=await fetch(u);if(!r.ok)throw new Error(n);texCache[u]=new Uint8Array(await r.arrayBuffer())}return texCache[u]}
 async function buildAllUsdz(list){
   const hw=.12,hd=.08,th=.004,w=.03,h=.05,dd=.022,UV=[[0,0],[1,0],[1,1],[0,1]];
   const cols=Math.min(3,list.length),rows=Math.ceil(list.length/cols),sx=.29,sz=.27;
@@ -331,19 +320,20 @@ ${items}}
   for(const n of files)out.push({name:n,data:await getTex(n)});
   return usdzZip(out)}
 let allUrl=null,allKey='';
-async function refreshAll(){const list=EV.filter(e=>S.got[e.id]),key=list.map(e=>e.id).join(',');
+async function refreshAll(){const list=EV.filter(e=>S.got[e.id]),key=C.id+':'+list.map(e=>e.id).join(',');
   const links=document.querySelectorAll('a.arall');
   if(!AR||!list.length){links.forEach(a=>a.hidden=true);return}
   if(key!==allKey){allKey=key;links.forEach(a=>{a.removeAttribute('href');a.classList.add('wait')});
     try{const b=await buildAllUsdz(list);if(key!==allKey)return;if(allUrl)URL.revokeObjectURL(allUrl);allUrl=URL.createObjectURL(b)}catch(err){allUrl=null}}
-  const hash='#callToAction='+encodeURIComponent('Back to the case')+'&checkoutTitle='+encodeURIComponent('Evidence table')+'&checkoutSubtitle='+encodeURIComponent(list.length+' of '+EV.length+' exhibits found');
+  const hash='#callToAction='+encodeURIComponent('Back to the case')+'&checkoutTitle='+encodeURIComponent(C.title)+'&checkoutSubtitle='+encodeURIComponent(list.length+' of '+EV.length+' exhibits found');
   document.querySelectorAll('a.arall').forEach(a=>{a.hidden=!allUrl;if(allUrl){a.href=allUrl+hash;a.classList.remove('wait')}})}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={got:{},lab:{},out:{},solved:false,wrong:0};
+const skey=id=>id==='ledger'?'vl-state':'vl-state-'+id;
+function loadS(id){const s={got:{},lab:{},out:{},solved:false,wrong:0};try{const v=JSON.parse(localStorage.getItem(skey(id))||'null');if(v)Object.assign(s,v)}catch(e){}return s}
+let S=loadS(C.id);
 const thumbs={};
-try{const v=JSON.parse(localStorage.getItem('vl-state')||'null');if(v)S=Object.assign(S,v)}catch(e){}
-const save=()=>{try{localStorage.setItem('vl-state',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(skey(C.id),JSON.stringify(S))}catch(e){}};
 let sample=null;
 (async()=>{try{const sm=await claude.use('sample');if(sm){const l=await sm.limits();if(l&&l.images)sample=sm}}catch(e){}})();
 
@@ -351,6 +341,7 @@ const face=c=>`<svg class="face" viewBox="0 0 64 64" aria-hidden="true"><circle 
 
 function render(){
   const n=Object.keys(S.got).length;
+  $('#hh').textContent=C.title;$('#hp').textContent=C.hook;
   $('#prog').textContent=`${n} of ${EV.length} pieces of evidence collected`;
   $('#bar').style.width=(n/EV.length*100)+'%';
   $('#evg').innerHTML=EV.map((e,i)=>{const d=S.got[e.id];return `<div class="card ${d?'done':''}">
@@ -376,10 +367,23 @@ function render(){
 document.querySelector('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
-$('#begin').onclick=()=>{$('#intro').hidden=true;$('#game').hidden=false;$('#start').focus()};
+function status(c){const st=loadS(c.id),n=Object.keys(st.got).length;return st.solved?['ok','Solved']:n?['go',n+' of '+c.ev.length+' clues']:['','New']}
+function showCases(){$('#cases').innerHTML=CASES.map(c=>{const[k,t]=status(c);return `<button class="case" data-c="${c.id}">
+    <div class="top"><span class="n">Case file ${c.num}</span><span class="st ${k}">${t}</span></div>
+    <h3>${esc(c.title)}</h3><div class="t">${esc(c.tag)}</div><p>${esc(c.hook)}</p></button>`}).join('');
+  $('#pick').hidden=false;$('#brief').hidden=true;$('#verdict').hidden=true;$('#intro').hidden=false;$('#intro').scrollTop=0}
+function pickCase(id){C=CASES.find(c=>c.id===id)||CASES[0];EV=C.ev;SU=C.suspects;CULPRIT=C.culprit;S=loadS(C.id);
+  for(const k in thumbs)delete thumbs[k];try{localStorage.setItem('vl-last',C.id)}catch(e){}
+  $('#bnum').textContent='Case file '+C.num;$('#bh').textContent=C.briefH;$('#bp').textContent=C.briefP;
+  $('#begin').textContent=Object.keys(S.got).length&&!S.solved?'Continue investigation':'Begin investigation';
+  $('#pick').hidden=true;$('#brief').hidden=false;$('#intro').scrollTop=0;$('#begin').focus({preventScroll:true})}
+$('#cases').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(b)pickCase(b.dataset.c)});
+$('#bback').onclick=showCases;
+$('#allcases').onclick=showCases;
+$('#begin').onclick=()=>{$('#intro').hidden=true;$('#game').hidden=false;document.querySelector('.tabs [data-p=ev]').click();render();window.scrollTo(0,0)};
 $('#start').onclick=()=>{$('#game').hidden=false;$('#game').scrollIntoView({behavior:'smooth'})};
 $('#reset').onclick=()=>{S={got:{},lab:{},out:{},solved:false,wrong:0};for(const k in thumbs)delete thumbs[k];save();render()};
-if(Object.keys(S.got).length)$('#game').hidden=false;
+showCases();
 
 $('#game').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.e)openEv(b.dataset.e);
@@ -410,9 +414,9 @@ for(const id of ['#cam','#lib'])$(id).addEventListener('change',async ev=>{const
   catch(e){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);analyse(c)};img.src=URL.createObjectURL(f)}});
 
 function shrink(src,max){const k=Math.min(1,max/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
-function local(c,kind){const s=shrink(c,64),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let red=0,bright=0,n=d.length/4;
-  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>120&&r>g*1.35&&r>b*1.15)red++;if(r+g+b>690)bright++}
-  if(kind==='red')return red/n>.06;if(kind==='bright')return bright/n>.02;return true}
+function local(c,kind){const s=shrink(c,64),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let red=0,bright=0,dark=0,green=0,n=d.length/4;
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>120&&r>g*1.35&&r>b*1.15)red++;if(r+g+b>690)bright++;if(r+g+b<180)dark++;if(g>70&&g>r*1.15&&g>b*1.05)green++}
+  if(kind==='red')return red/n>.06;if(kind==='dark')return dark/n>.35;if(kind==='green')return green/n>.06;if(kind==='bright')return bright/n>.02;return true}
 
 async function analyse(c){const ev=cur;stop();$('#live').hidden=true;const sm=shrink(c,900);const url=sm.toDataURL('image/jpeg',.8);
   $('#view').innerHTML=`<img src="${url}" alt="Your photo">`;$('#view').classList.add('scan');
@@ -422,7 +426,7 @@ async function analyse(c){const ev=cur;stop();$('#live').hidden=true;const sm=sh
     const prompt=`You are the forensic lab in a detective game. The player photographed their real room. Look at the attached photo and decide whether it clearly shows: ${ev.check}. Reply with JSON only: {"match": true or false, "seen": "the main thing you see, 2-5 words", "note": "one sentence in a dry 1940s lab-report voice that mentions a real visible detail of this photo (colour, position, texture). If no match, say what you see instead and what to photograph."}`;
     let out;try{out=await sample.json(prompt,{images:[blob]})}catch(e){const r=await sample(prompt,{images:[blob]});out=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
     ok=!!out.match;note=String(out.note||'')}catch(e){ok=null}}
-  if(ok===null){ok=local(c,ev.kind);note=ok?'':(ev.kind==='red'?'Not enough red in that shot. Fill the frame with something red.':'Too dim to be a light source. Point at a light that is switched on.')}
+  if(ok===null){ok=local(c,ev.kind);note=ok?'':({red:'Not enough red or pink in that shot. Fill the frame with it.',dark:'Not dark enough. Fill the frame with something black, like a TV that is off.',green:'Not enough green in that shot. Fill the frame with something green.'}[ev.kind]||'Try again.')}
   $('#view').classList.remove('scan');
   if(ok){S.got[ev.id]=true;if(note)S.lab[ev.id]=note;else delete S.lab[ev.id];thumbs[ev.id]=shrink(c,480).toDataURL('image/jpeg',.7);save();render();
     $('#res').innerHTML=`<div class="res ok"><b>Evidence logged.</b> ${note?esc(note)+'<br>':''}<br><b>Finding:</b> ${esc(ev.clue)}${AR?'<br>Point your phone at a table or the floor to set the evidence down.':''}${arLink(ev)}<div class="row"><button data-done>Done, back to the case</button></div></div>`;$('#res').scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -433,19 +437,20 @@ function accuse(id){const s=SU.find(x=>x.id===id),win=id===CULPRIT,v=$('#verdict
   const n=Object.keys(S.got).length;
   v.className=win?'win':'lose';
   $('#vin').innerHTML=win?`<div class="stampv">Case closed</div>${face(s.c)}
-    <h2 id="vh">You got him.</h2>
-    <p><b>${esc(s.name)}</b> was the thief. He's short enough for the low scratches, left-handed, wears red wool gloves, carries grey cat hair, and was free at 11:40. Officers caught him at Pier 4 with the ledger in his coat.</p>
+    <h2 id="vh">${esc(C.winHead)}</h2>
+    <p>${esc(C.winText)}</p>
     <div class="stats"><div><b>${n} of ${EV.length}</b>clues found</div><div><b>${S.wrong||0}</b>wrong accusations</div></div>
     <p style="text-align:left;width:100%"><b>How the others were cleared</b></p>
     <ul>${SU.filter(x=>x.why).map(x=>`<li>${esc(x.why)}</li>`).join('')}</ul>
-    <div class="row" style="justify-content:center"><button id="vagain">Play again</button><button class="ghost" id="vback">Back to the case file</button></div>`
+    <div class="row" style="justify-content:center"><button id="vnext">Pick another case</button><button class="ghost" id="vagain">Play this one again</button><button class="ghost" id="vback">Back to the case file</button></div>`
    :`<div class="stampv">Wrong suspect</div>${face(s.c)}
     <h2 id="vh">Not ${esc(s.name.split(' ')[0])}.</h2>
     <p>${esc(s.why)}</p>
-    <p>The real thief is still out there. Check your notebook: one suspect fits every clue.</p>
+    <p>The real culprit is still out there. Check your notebook: one suspect fits every clue.</p>
     <div class="row" style="justify-content:center"><button id="vback">Keep investigating</button></div>`;
   v.hidden=false;$('#vback').focus({preventScroll:true});v.scrollTop=0;
   $('#vback').onclick=()=>{v.hidden=true;if(!win)document.querySelector('.tabs [data-p=nb]').click()};
+  const nx=$('#vnext');if(nx)nx.onclick=showCases;
   const ag=$('#vagain');if(ag)ag.onclick=()=>{v.hidden=true;$('#reset').click();document.querySelector('.tabs [data-p=ev]').click();window.scrollTo(0,0)}}
 
 render();
