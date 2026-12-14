@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#2a0f14;--bg2:#3b1820;--card:#f4efe6;--ink:#1c1416;--lt:#f7ece8;--mut:#d6b9b9;--uv:#62f0e2;--hot:#ff5d6c}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--lt);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Special Elite",Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em}
 button,.btn{font:600 16px "Work Sans",sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--uv);color:#062a27;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -130,7 +131,7 @@ a.ar img{width:28px;height:28px}
 </section>
 
 <style>
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0009}
 .dl{padding:18px;display:flex;flex-direction:column;gap:12px}
 .dl h3{font-size:24px}
@@ -139,11 +140,15 @@ dialog::backdrop{background:#0009}
 .scan::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,#62f0e266,transparent);animation:scan 1.2s linear infinite}
 @keyframes scan{from{top:-30%}to{top:100%}}
 .dl .row{margin:0}
+.dl button.ghost,.dl .btn.ghost{color:var(--ink);border-color:#9b8486}
+.x{position:sticky;top:0;align-self:flex-end;margin:-8px -8px -52px 0;width:44px;min-height:44px;padding:0;border-radius:50%;background:#1c1416;color:#fff;font-size:22px;z-index:2}
+.res .row{margin-top:10px}
 .dl input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .res{padding:10px;border-radius:8px;font-size:15px}
 .res.ok{background:#e9fbf8}.res.no{background:#ffe8ea}
 </style>
 <dialog id="dlg"><div class="dl">
+  <button class="x" id="xclose" aria-label="Close">&times;</button>
   <div class="tag" id="dtag"></div>
   <h3 id="dtitle"></h3>
   <p id="dask" style="margin:0"></p>
@@ -169,19 +174,19 @@ const EV=[
  {id:'entry',title:'Point of entry',ask:'The thief came in through a window or a door. Photograph the window or door in your room that they used.',
   check:'a window, door, door handle, latch or window frame',hint:'Any window, door or door handle in view will do. Get close to the latch or handle.',
   clue:'Fresh scratches sit low on the latch, about chest height on a small adult. Whoever forced it was short, or crouching with a tool.',kind:'any'},
- {id:'light',title:'The lamp they used',ask:'The thief read the ledger by lamplight. Photograph a lamp, bulb or other light source in your room.',
-  check:'a lamp, light bulb, ceiling light, screen glowing or other light source',hint:'Point the camera at any light that is switched on. A phone flashlight or a TV screen counts too.',
-  clue:'The bulb was still warm when the lab arrived. Working back from how fast it cools, it was switched off at about 11:40 pm.',kind:'bright'},
- {id:'fiber',title:'A red thread',ask:'A red fibre was caught on the latch. Photograph something red in your room so the lab can compare the shade.',
-  check:'a clearly red object or fabric',hint:'Look for clothing, a book cover, a cup, packaging. Fill most of the frame with the red thing.',
+ {id:'light',title:'The light switch',ask:'The thief turned the lights off on the way out. Photograph a light switch in your room.',
+  check:'a light switch, wall switch or wall plate',hint:'Look by the door you came in through, about waist to shoulder height.',
+  clue:'The smart meter logged the room going dark at exactly 11:40 pm. That is when the thief left.',kind:'any'},
+ {id:'fiber',title:'A red thread',ask:'A red fibre was caught on the latch. Photograph anything red or pink so the lab can compare the shade.',
+  check:'a clearly red object or fabric',hint:'Try the kitchen: ketchup, a food box, a can or a towel. Clothing works too. Fill most of the frame with it.',
   clue:'Match found: the fibre is knitted wool, deep red. It came from gloves or a scarf, not a coat.',kind:'red'},
- {id:'smudge',title:'The smudge',ask:'A greasy print was left on something shiny. Photograph a mirror, a window pane or a glossy screen.',
+ {id:'smudge',title:'The smudge',ask:'A greasy print was left on something shiny. Photograph a mirror, a window or a TV screen.',
   check:'a mirror, glass, window pane, glossy screen or other reflective surface',hint:'A switched-off phone or TV screen, a mirror or a glass will work.',
   clue:'The palm print shows a thumb on the right side of the hand. The thief was left-handed.',kind:'any'},
  {id:'seat',title:'Where they waited',ask:'Someone sat and waited before the theft. Photograph a cushion, pillow, sofa, bed or chair.',
   check:'a cushion, pillow, sofa, bed, chair seat or soft fabric furniture',hint:'Any chair, bed or pillow nearby works.',
   clue:'Tucked in the fabric: short grey cat hairs. The thief lives with a cat, or came straight from one.',kind:'any'},
- {id:'paper',title:'The torn note',ask:'A scrap of paper was left behind. Photograph any printed or handwritten words in your room.',
+ {id:'paper',title:'The torn note',ask:'A scrap of paper was left behind. Photograph any printed words: a box, a label, mail or a book.',
   check:'printed or handwritten text, such as a book, label, letter, sign or packaging',hint:'A book spine, a food label or a receipt will do. Get the words in focus.',
   clue:'Half of a ferry ticket: "...PIER 4, DEPARTS 12:15 AM". The thief planned to leave town by boat just after midnight.',kind:'any'}
 ];
@@ -258,10 +263,12 @@ function openEv(id){cur=EV.find(e=>e.id===id);
 let liveBlocked=false;
 function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#snap').hidden=true}
 $('#close').onclick=()=>{stop();dlg.close()};
+$('#xclose').onclick=()=>{stop();dlg.close()};
+$('#res').addEventListener('click',ev=>{if(ev.target.closest('[data-done]')){stop();dlg.close()}});
 dlg.addEventListener('close',stop);
 $('#hint').onclick=()=>{$('#res').innerHTML=`<div class="res ok"><b>Hint:</b> ${esc(cur.hint)}</div>`};
 $('#live').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;$('#view').innerHTML='';$('#view').append(v);$('#view').classList.add('scan');await v.play();$('#snap').hidden=false}
+  const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;$('#view').innerHTML='';$('#view').append(v);$('#view').classList.add('scan');await v.play();if(!v.isConnected){if(stream&&v.srcObject===stream)stop();else v.srcObject.getTracks().forEach(t=>t.stop());return}$('#snap').hidden=false;$('#live').hidden=true}
   catch(e){liveBlocked=true;$('#live').hidden=true;$('#view').classList.remove('scan');$('#view').textContent='No photo yet'}};
 $('#snap').onclick=()=>{const v=$('#view video');if(!v)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);stop();$('#view').classList.remove('scan');analyse(c)};
 for(const id of ['#cam','#lib'])$(id).addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
@@ -270,10 +277,10 @@ for(const id of ['#cam','#lib'])$(id).addEventListener('change',async ev=>{const
 
 function shrink(src,max){const k=Math.min(1,max/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
 function local(c,kind){const s=shrink(c,64),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let red=0,bright=0,n=d.length/4;
-  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>110&&r>g*1.6&&r>b*1.5)red++;if(r+g+b>690)bright++}
-  if(kind==='red')return red/n>.08;if(kind==='bright')return bright/n>.02;return true}
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>120&&r>g*1.35&&r>b*1.15)red++;if(r+g+b>690)bright++}
+  if(kind==='red')return red/n>.06;if(kind==='bright')return bright/n>.02;return true}
 
-async function analyse(c){const ev=cur;const sm=shrink(c,900);const url=sm.toDataURL('image/jpeg',.8);
+async function analyse(c){const ev=cur;stop();$('#live').hidden=true;const sm=shrink(c,900);const url=sm.toDataURL('image/jpeg',.8);
   $('#view').innerHTML=`<img src="${url}" alt="Your photo">`;$('#view').classList.add('scan');
   $('#res').innerHTML='<div class="res ok">The lab is examining your photo…</div>';
   let ok=null,note='';
@@ -284,8 +291,8 @@ async function analyse(c){const ev=cur;const sm=shrink(c,900);const url=sm.toDat
   if(ok===null){ok=local(c,ev.kind);note=ok?'':(ev.kind==='red'?'Not enough red in that shot. Fill the frame with something red.':'Too dim to be a light source. Point at a light that is switched on.')}
   $('#view').classList.remove('scan');
   if(ok){S.got[ev.id]=true;if(note)S.lab[ev.id]=note;else delete S.lab[ev.id];thumbs[ev.id]=shrink(c,480).toDataURL('image/jpeg',.7);save();render();
-    $('#res').innerHTML=`<div class="res ok"><b>Evidence logged.</b> ${note?esc(note)+'<br>':''}<br><b>Finding:</b> ${esc(ev.clue)}${AR?'<br>Point your phone at a table or the floor to set the evidence down.':''}${arLink(ev)}</div>`}
-  else $('#res').innerHTML=`<div class="res no"><b>No match.</b> ${esc(note||'That doesn\'t look like it. Try again.')}</div>`}
+    $('#res').innerHTML=`<div class="res ok"><b>Evidence logged.</b> ${note?esc(note)+'<br>':''}<br><b>Finding:</b> ${esc(ev.clue)}${AR?'<br>Point your phone at a table or the floor to set the evidence down.':''}${arLink(ev)}<div class="row"><button data-done>Done, back to the case</button></div></div>`;$('#res').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else $('#res').innerHTML=`<div class="res no"><b>No match.</b> ${esc(note||'That doesn\'t look like it. Try again.')}<br>Take another photo, or close this and come back later.</div>`}
 
 function accuse(id){const s=SU.find(x=>x.id===id),win=id===CULPRIT;S.solved=win;save();
   $('#endb').innerHTML=win?`<h3>Case closed</h3><p>Dorian Vale is the only suspect who fits every exhibit: short enough for the low scratches, left-handed, wearing red wool gloves, covered in grey cat hair, and free at 11:40. The ferry ticket for 12:15 was his way out. Officers stopped him at Pier 4 with the ledger in his coat.</p>
