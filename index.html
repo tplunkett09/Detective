@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Case of the Vanished Ledger</title>
-<meta name="claude:search" content="A camera detective game where the crime happened in the player's own room. The player photographs real objects around them, such as a window, a lamp or something red, to collect evidence, then sets the evidence on a real table in augmented reality, reads the clues and accuses one of four suspects. It looks like a case file under ultraviolet forensic light, on a deep oxblood ground. Similar to a mystery kit or escape-room puzzle played with your phone camera.">
+<meta name="claude:search" content="A camera detective game where the crime happened in the player's own room. The player photographs real objects around them, such as a window, a light switch or something red, to collect evidence, then sets the evidence on a real table in augmented reality, reads the clues and accuses one of four suspects. It looks like a case file under ultraviolet forensic light, on a deep oxblood ground. Similar to a mystery kit or escape-room puzzle played with your phone camera.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -166,7 +166,26 @@ dialog::backdrop{background:#0009}
   </div>
 </div></dialog>
 
-<dialog id="end"><div class="dl" id="endb"></div></dialog>
+<style>
+#verdict{position:fixed;inset:0;z-index:60;overflow:auto;display:flex;padding:48px 18px calc(24px + env(safe-area-inset-bottom));text-align:center}
+#verdict.win{background:radial-gradient(circle at 50% 30%,#0f4a46,#081c1b 75%)}
+#verdict.lose{background:radial-gradient(circle at 50% 30%,#5a1620,#1e070b 75%)}
+#verdict .in{margin:auto;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#verdict .face{width:120px;height:120px;filter:drop-shadow(0 8px 24px #0008)}
+#verdict.lose .face{filter:grayscale(.7)}
+#verdict h2{font-size:clamp(32px,9vw,48px);margin:0}
+#verdict p{margin:0;color:#ead9d6}
+#verdict .stampv{font-family:"Special Elite",serif;font-size:30px;padding:6px 18px;border:4px solid;transform:rotate(-8deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both .2s}
+#verdict.win .stampv{color:#62f0e2;border-color:#62f0e2}
+#verdict.lose .stampv{color:#ff5d6c;border-color:#ff5d6c}
+#verdict ul{text-align:left;margin:0;padding-left:20px;color:#ead9d6}
+#verdict .stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#verdict .stats div{background:#ffffff14;border-radius:10px;padding:8px 14px;font-size:14px;color:#ead9d6}
+#verdict .stats b{display:block;font-size:24px;color:#fff}
+#verdict button.ghost{color:#fff;border-color:#ffffff88}
+@keyframes slam{from{opacity:0;transform:rotate(-8deg) scale(2.4)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+</style>
+<div id="verdict" hidden role="dialog" aria-modal="true" aria-labelledby="vh"><div class="in" id="vin"></div></div>
 
 <script>
 {
@@ -196,7 +215,7 @@ const SU=[
  {id:'bram',name:'Bram Kettle',role:'Locksmith who fitted the latch',c:'#6a7a86',facts:['Short, about 5 ft 4 in','Left-handed','Always in grey; owns no red clothing','Has a ferry pass for Pier 4'],
   why:'Bram owns nothing red, and the fibre was red wool.'},
  {id:'celia',name:'Celia Moss',role:'Neighbour across the hall',c:'#8a5fa8',facts:['Short, about 5 ft 3 in','Left-handed','Owns a grey cat called Pepper','Phone records: on a call from 11:25 to 11:55 pm, in a café across town'],
-  why:'Celia was across town on a recorded call at 11:40, when the lamp went off.'},
+  why:'Celia was across town on a recorded call at 11:40, when the lights went off.'},
  {id:'dorian',name:'Dorian Vale',role:'Nephew, cut out of the will',c:'#2e8f84',facts:['Short, about 5 ft 5 in','Left-handed','Knits his own red wool gloves','Feeds the neighbour\'s grey cat every evening'],
   why:''}
 ];
@@ -208,7 +227,7 @@ const arLink=e=>{if(!AR)return '';const i=EV.indexOf(e),L=String.fromCharCode(65
   const h='#callToAction='+encodeURIComponent('Back to the case')+'&checkoutTitle='+encodeURIComponent('Exhibit '+L+': '+e.title)+'&checkoutSubtitle='+encodeURIComponent('Walk around it. Look closely.')+'&allowsContentScaling=0';
   return `<a class="ar" rel="ar" href="models/${e.id}.usdz${h}"><img src="${CUBE}" alt="">See it on your table</a>`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={got:{},lab:{},out:{},solved:false};
+let S={got:{},lab:{},out:{},solved:false,wrong:0};
 const thumbs={};
 try{const v=JSON.parse(localStorage.getItem('vl-state')||'null');if(v)S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem('vl-state',JSON.stringify(S))}catch(e){}};
@@ -244,7 +263,7 @@ document.querySelector('.tabs').addEventListener('click',ev=>{const b=ev.target.
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
 $('#begin').onclick=()=>{$('#intro').hidden=true;$('#game').hidden=false;$('#start').focus()};
 $('#start').onclick=()=>{$('#game').hidden=false;$('#game').scrollIntoView({behavior:'smooth'})};
-$('#reset').onclick=()=>{S={got:{},lab:{},out:{},solved:false};for(const k in thumbs)delete thumbs[k];save();render()};
+$('#reset').onclick=()=>{S={got:{},lab:{},out:{},solved:false,wrong:0};for(const k in thumbs)delete thumbs[k];save();render()};
 if(Object.keys(S.got).length)$('#game').hidden=false;
 
 $('#game').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
@@ -294,11 +313,25 @@ async function analyse(c){const ev=cur;stop();$('#live').hidden=true;const sm=sh
     $('#res').innerHTML=`<div class="res ok"><b>Evidence logged.</b> ${note?esc(note)+'<br>':''}<br><b>Finding:</b> ${esc(ev.clue)}${AR?'<br>Point your phone at a table or the floor to set the evidence down.':''}${arLink(ev)}<div class="row"><button data-done>Done, back to the case</button></div></div>`;$('#res').scrollIntoView({behavior:'smooth',block:'nearest'})}
   else $('#res').innerHTML=`<div class="res no"><b>No match.</b> ${esc(note||'That doesn\'t look like it. Try again.')}<br>Take another photo, or close this and come back later.</div>`}
 
-function accuse(id){const s=SU.find(x=>x.id===id),win=id===CULPRIT;S.solved=win;save();
-  $('#endb').innerHTML=win?`<h3>Case closed</h3><p>Dorian Vale is the only suspect who fits every exhibit: short enough for the low scratches, left-handed, wearing red wool gloves, covered in grey cat hair, and free at 11:40. The ferry ticket for 12:15 was his way out. Officers stopped him at Pier 4 with the ledger in his coat.</p>
-    <p><b>How the others were cleared</b></p><ul>${SU.filter(x=>x.why).map(x=>`<li>${esc(x.why)}</li>`).join('')}</ul><button id="ok">Back to the case file</button>`
-   :`<h3>Not quite, detective</h3><p>${esc(s.why)} Check your notebook again: one suspect fits every clue.</p><button id="ok">Keep investigating</button>`;
-  $('#end').showModal();$('#ok').onclick=()=>$('#end').close()}
+function accuse(id){const s=SU.find(x=>x.id===id),win=id===CULPRIT,v=$('#verdict');
+  if(!win)S.wrong=(S.wrong||0)+1;S.solved=win;save();
+  const n=Object.keys(S.got).length;
+  v.className=win?'win':'lose';
+  $('#vin').innerHTML=win?`<div class="stampv">Case closed</div>${face(s.c)}
+    <h2 id="vh">You got him.</h2>
+    <p><b>${esc(s.name)}</b> was the thief. He's short enough for the low scratches, left-handed, wears red wool gloves, carries grey cat hair, and was free at 11:40. Officers caught him at Pier 4 with the ledger in his coat.</p>
+    <div class="stats"><div><b>${n} of ${EV.length}</b>clues found</div><div><b>${S.wrong||0}</b>wrong accusations</div></div>
+    <p style="text-align:left;width:100%"><b>How the others were cleared</b></p>
+    <ul>${SU.filter(x=>x.why).map(x=>`<li>${esc(x.why)}</li>`).join('')}</ul>
+    <div class="row" style="justify-content:center"><button id="vagain">Play again</button><button class="ghost" id="vback">Back to the case file</button></div>`
+   :`<div class="stampv">Wrong suspect</div>${face(s.c)}
+    <h2 id="vh">Not ${esc(s.name.split(' ')[0])}.</h2>
+    <p>${esc(s.why)}</p>
+    <p>The real thief is still out there. Check your notebook: one suspect fits every clue.</p>
+    <div class="row" style="justify-content:center"><button id="vback">Keep investigating</button></div>`;
+  v.hidden=false;$('#vback').focus({preventScroll:true});v.scrollTop=0;
+  $('#vback').onclick=()=>{v.hidden=true;if(!win)document.querySelector('.tabs [data-p=nb]').click()};
+  const ag=$('#vagain');if(ag)ag.onclick=()=>{v.hidden=true;$('#reset').click();document.querySelector('.tabs [data-p=ev]').click();window.scrollTo(0,0)}}
 
 render();
 }
