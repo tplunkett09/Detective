@@ -221,7 +221,7 @@ const SU=[
 ];
 const CULPRIT='dorian';
 const $=s=>document.querySelector(s);
-const AR=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})();
+const AR=(()=>{let r=false;try{r=document.createElement('a').relList.supports('ar')}catch(e){}return r||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)})();
 const CUBE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#62f0e2" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z"/><path d="M4 9.5 16 16l12-6.5M16 16v13"/></svg>');
 const arLink=e=>{if(!AR)return '';const i=EV.indexOf(e),L=String.fromCharCode(65+i);
   const h='#callToAction='+encodeURIComponent('Back to the case')+'&checkoutTitle='+encodeURIComponent('Exhibit '+L+': '+e.title)+'&checkoutSubtitle='+encodeURIComponent('Walk around it. Look closely.')+'&allowsContentScaling=0';
