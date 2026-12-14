@@ -662,5 +662,407 @@
     "why": ""
    }
   ]
+ },
+ {
+  "id": "blackwater",
+  "num": "006",
+  "title": "The silent auction at Blackwater Lodge",
+  "tag": "Mountain lodge · Your story",
+  "hook": "A $1.2 million brass astrolabe vanished from a locked case at a mountain lodge. No alarm, no broken glass.",
+  "briefH": "The astrolabe is gone.",
+  "briefP": "Blackwater Lodge, the night before the estate auction. At midnight the owner opened the locked display case and found a lump of lead where the Sovereign's Astrolabe should be. The sheriff blames the guest who registered under a fake name. Use your camera to test that theory.",
+  "culprit": "clara",
+  "winHead": "You got her.",
+  "winText": "Clara Sterling took the astrolabe at 9:02 pm, while the alarm was off. She used the key kept inside the clock she was winding, swapped in her 1.8 kg lead calibration weight, and hid the astrolabe in the hood of the tall clock. It jammed the chime, which is why that clock stayed silent at midnight. She planned to ransom it and buy back her grandfather's clocks, which Pendelton had promised in writing never to sell.",
+  "ev": [
+   {
+    "id": "photo",
+    "title": "The last photo",
+    "ask": "A guest took the last photo of the astrolabe. Photograph a phone, a photo or a picture frame.",
+    "check": "a phone, a printed photo, a picture frame or a framed picture",
+    "hint": "A framed picture on a wall or shelf works, or any phone.",
+    "clue": "Eleanor Hale's preview photo, 8:45 pm: the astrolabe in its case beside the tall clock. It's the last time anyone actually saw it. At 8:50 the case was covered with velvet for the night.",
+    "kind": "any",
+    "big": "LAST SEEN 8:45 PM",
+    "line": "Last real sighting: the 8:45 pm photo."
+   },
+   {
+    "id": "plate",
+    "title": "The weight plate",
+    "ask": "The astrolabe sat on a plate that weighs whatever is on it. Photograph something heavy: a can, a jar or a book.",
+    "check": "a can, jar, book, bottle or other heavy household object",
+    "hint": "A can of soup, a jar from the fridge or a thick book works.",
+    "clue": "The case's weight plate dropped to zero at 9:02 pm and came back three seconds later reading 1.79 kg, while the alarm was off. The astrolabe weighs 1.82 kg. After the alarm was armed at 10 pm, the plate never changed again.",
+    "kind": "any",
+    "big": "9:02 PM  ·  1.79 KG",
+    "line": "Swap at 9:02 pm, while the alarm was off."
+   },
+   {
+    "id": "door",
+    "title": "The corridor camera",
+    "ask": "One camera watches the only door into the Trophy Room. Photograph a door.",
+    "check": "a door, doorway or door handle",
+    "hint": "Any door in the house works.",
+    "clue": "Camera log: Rosa left the Trophy Room at 8:55 pm. Clara Sterling was inside, alone, from 8:58 to 9:10 pm.",
+    "kind": "any",
+    "big": "8:58 – 9:10 PM",
+    "line": "Clara alone in the room, 8:58 to 9:10."
+   },
+   {
+    "id": "lead",
+    "title": "The lump of lead",
+    "ask": "A lump of lead sat where the astrolabe should be. Photograph something metal: a pan, a spoon, a can or keys.",
+    "check": "a metal object, such as a pan, pot, spoon, fork, can, keys or tool",
+    "hint": "Anything metal from the kitchen works.",
+    "clue": "Clara's tool sign-out sheet: a 1.8 kg lead calibration weight, taken at 8:40 pm and never returned.",
+    "kind": "any",
+    "big": "1.8 KG LEAD",
+    "line": "Clara's lead weight never returned."
+   },
+   {
+    "id": "clock",
+    "title": "The silent clock",
+    "ask": "One clock didn't strike midnight. Photograph a clock or anything that shows the time: a microwave, an oven or a phone.",
+    "check": "a clock, watch, or a screen or appliance display showing the time",
+    "hint": "The microwave or oven usually shows the time.",
+    "clue": "Every clock in the lodge chimed midnight except the Trophy Room's tall clock, right beside the case. Eleanor says Arthur stood in the Great Hall with every guest, waiting for it to strike.",
+    "kind": "any",
+    "big": "NO CHIME AT 12",
+    "line": "The tall clock stayed silent at midnight."
+   },
+   {
+    "id": "card",
+    "title": "The work card",
+    "ask": "The clockmaker kept notes on her rounds. Photograph any printed words: a box, a label, mail or a book.",
+    "check": "printed or handwritten text, such as a label, box, letter or book",
+    "hint": "A cereal box or a piece of mail works. Get the words in focus.",
+    "clue": "Clara's work card: \"Trophy Rm clock: sticky strike train, check Mon.\" She knew why it wouldn't chime. The only case key is kept inside that same clock.",
+    "kind": "any",
+    "big": "STICKY STRIKE TRAIN",
+    "line": "Clara's note: the clock's chime was jammed."
+   }
+  ],
+  "suspects": [
+   {
+    "id": "julian",
+    "name": "Julian Vance",
+    "role": "Restorer, registered as \"J. Varga\"",
+    "c": "#6a7a86",
+    "facts": [
+     "Went into the Trophy Room at 11:29 pm",
+     "Owed $40,000 by the owner",
+     "Carried a small velvet pouch",
+     "Used a fake name to get in"
+    ],
+    "why": "Julian went in at 11:29, after the alarm was armed at 10. The plate never changed after 9:02, so he couldn't have lifted the astrolabe."
+   },
+   {
+    "id": "rosa",
+    "name": "Rosa Diaz",
+    "role": "Housekeeper",
+    "c": "#c84a5a",
+    "facts": [
+     "Covered the case with velvet at about 8:50 pm",
+     "Left the Trophy Room at 8:55 pm",
+     "Spent the evening in the kitchen",
+     "Knows where every key in the lodge hangs"
+    ],
+    "why": "Rosa left the room at 8:55, seven minutes before the plate changed at 9:02."
+   },
+   {
+    "id": "arthur",
+    "name": "Arthur Pendelton",
+    "role": "Owner, deep in debt",
+    "c": "#b8893a",
+    "facts": [
+     "The astrolabe is insured for $1.2 million",
+     "Hosted the guests in the Great Hall all evening",
+     "Selling the Sterling clocks at tomorrow's auction",
+     "Opened the empty case at midnight"
+    ],
+    "why": "Arthur was in the Great Hall with every guest, and only Clara was in the Trophy Room at 9:02."
+   },
+   {
+    "id": "clara",
+    "name": "Clara Sterling",
+    "role": "Clockmaker",
+    "c": "#2e8f84",
+    "facts": [
+     "Winds the Trophy Room tall clock at 9 pm every night",
+     "The only case key is kept inside that clock",
+     "Her grandfather built the lodge's clocks in 1979",
+     "The owner promised in writing the clocks would never be sold"
+    ],
+    "why": ""
+   }
+  ]
+ },
+ {
+  "id": "charge",
+  "num": "007",
+  "title": "The $89 game charge",
+  "tag": "Family · Gaming",
+  "hook": "Someone bought $89.99 of in-game coins on Mom's card overnight. Nobody's admitting it.",
+  "briefH": "Who spent $89.99?",
+  "briefP": "Mom woke up to a purchase email: 1,000 Skyforge coins, $89.99, bought at 11:48 pm on the living room console. Four people were in the house last night, or say they were. Investigate before somebody loses their console for a month.",
+  "culprit": "ethan",
+  "winHead": "You got him.",
+  "winText": "Cousin Ethan bought the coins. Sleeping over on the living room couch, he grabbed the controller at 11:48 pm, used the red card Mom left on the counter after pizza, and sent 1,000 coins to his NightOwl_E account. He's doing chores until every cent is paid back.",
+  "ev": [
+   {
+    "id": "screen",
+    "title": "The purchase",
+    "ask": "The purchase was made on the living room console. Photograph a TV, laptop or any screen.",
+    "check": "a TV, monitor, laptop, tablet or phone screen",
+    "hint": "Any screen works, on or off.",
+    "clue": "The console's purchase history: 1,000 Skyforge coins, $89.99, bought at 11:48 pm.",
+    "kind": "any",
+    "big": "11:48 PM  ·  $89.99",
+    "line": "Coins bought at 11:48 pm."
+   },
+   {
+    "id": "door",
+    "title": "The doorbell camera",
+    "ask": "Check who came and went last night. Photograph your front door or any door.",
+    "check": "a door, doorway, door handle or doorbell",
+    "hint": "Any door in the house works.",
+    "clue": "Doorbell camera: Maya left for a sleepover at 8:02 pm and didn't come back until 10:15 the next morning. Nobody else left the house.",
+    "kind": "any",
+    "big": "MAYA OUT 8:02 PM",
+    "line": "Maya out all night at a sleepover."
+   },
+   {
+    "id": "remote",
+    "title": "The controller",
+    "ask": "The controller was left on the couch. Photograph a TV remote or a game controller.",
+    "check": "a TV remote, game controller or other remote control",
+    "hint": "Check the couch cushions or the coffee table.",
+    "clue": "The controller's last game played: Skyforge Legends, the only game the coins work in.",
+    "kind": "any",
+    "big": "SKYFORGE LEGENDS",
+    "line": "Last game played: Skyforge Legends."
+   },
+   {
+    "id": "pillow",
+    "title": "The couch",
+    "ask": "Someone slept in the living room. Photograph a pillow, a blanket or a couch.",
+    "check": "a pillow, blanket, cushion, couch, sofa or bed",
+    "hint": "Any pillow or blanket in the house works.",
+    "clue": "A pillow and blanket on the living room couch, right in front of the console. Whoever slept there was a few feet from the controller.",
+    "kind": "any",
+    "big": "SLEPT ON THE COUCH",
+    "line": "Someone slept right by the console."
+   },
+   {
+    "id": "card",
+    "title": "The card",
+    "ask": "Mom's credit card is red. Photograph anything red or pink so the lab can match it.",
+    "check": "a clearly red or pink object",
+    "hint": "Ketchup, a food box, a can or a towel. Fill most of the frame with it.",
+    "clue": "Mom's red card was left on the kitchen counter after she paid for pizza at 7 pm, in plain view of the couch.",
+    "kind": "red",
+    "big": "CARD ON THE COUNTER",
+    "line": "Mom's card left out after pizza."
+   },
+   {
+    "id": "email",
+    "title": "The receipt email",
+    "ask": "Photograph any printed words: a box, a label, mail or a book.",
+    "check": "printed or handwritten text, such as a label, box, letter or book",
+    "hint": "A cereal box or a piece of mail works. Get the words in focus.",
+    "clue": "The receipt email: \"1,000 coins added to account NightOwl_E.\"",
+    "kind": "any",
+    "big": "NightOwl_E",
+    "line": "Coins went to account NightOwl_E."
+   }
+  ],
+  "suspects": [
+   {
+    "id": "maya",
+    "name": "Maya",
+    "role": "Big sister, 16",
+    "c": "#8a5fa8",
+    "facts": [
+     "Has her own debit card",
+     "Plays Skyforge sometimes",
+     "Went to a sleepover last night",
+     "Knows the console password"
+    ],
+    "why": "Maya was at a sleepover all night. The doorbell camera shows her leaving at 8:02 pm and not coming back until morning."
+   },
+   {
+    "id": "leo",
+    "name": "Leo",
+    "role": "Little brother, 12",
+    "c": "#d0743c",
+    "facts": [
+     "Only plays racing games",
+     "Bedroom right next to the living room",
+     "Knows where Mom leaves her card",
+     "Stays up past bedtime sometimes"
+    ],
+    "why": "Leo only plays racing games, and the coins only work in Skyforge Legends."
+   },
+   {
+    "id": "dad",
+    "name": "Dad",
+    "role": "Says he'd never pay for coins",
+    "c": "#3c7fbf",
+    "facts": [
+     "Plays Skyforge with the kids on weekends",
+     "Smartwatch: asleep from 10:20 pm to 6:10 am",
+     "Knows Mom's card number by heart",
+     "Has fallen asleep on the couch before"
+    ],
+    "why": "Dad's smartwatch shows him asleep from 10:20 pm, and the purchase happened at 11:48."
+   },
+   {
+    "id": "ethan",
+    "name": "Ethan",
+    "role": "Cousin, 14, sleeping over",
+    "c": "#2e8f84",
+    "facts": [
+     "Slept on the living room couch",
+     "Plays Skyforge Legends every day",
+     "Goes by \"NightOwl\" online",
+     "Was at the pizza dinner when Mom paid"
+    ],
+    "why": ""
+   }
+  ]
+ },
+ {
+  "id": "dent",
+  "num": "008",
+  "title": "The parking lot dent",
+  "tag": "New drivers · Grocery store",
+  "hook": "Someone dented your car in the grocery store lot and drove off without leaving a note.",
+  "briefH": "No note. Just a dent.",
+  "briefP": "You came out of the grocery store to a fresh dent in your driver's door and a smear of someone else's paint. Four cars were parked near yours that afternoon. Use your camera to work out which driver did it.",
+  "culprit": "owen",
+  "winHead": "You got him.",
+  "winText": "Owen Price dented your car. Licensed just last month, he clipped your door at 5:22 pm pulling out in his mom's small blue hatchback, cracked a headlight, and was gone by 5:23. Then he asked the internet how to buff out blue paint. His mom made him come over, apologize and pay for the repair.",
+  "ev": [
+   {
+    "id": "keys",
+    "title": "The bump alert",
+    "ask": "Your car's app sent a bump alert. Photograph your keys or any key.",
+    "check": "a key, keys, keychain, key fob or car key",
+    "hint": "Check a hook by the door, a bowl or a bag.",
+    "clue": "Your car's app logged a bump alert at 5:22 pm, while you were in the checkout line.",
+    "kind": "any",
+    "big": "BUMP 5:22 PM",
+    "line": "Car app: bump alert at 5:22 pm."
+   },
+   {
+    "id": "paint",
+    "title": "The paint smear",
+    "ask": "Someone else's paint is smeared on your door. Photograph something blue so the lab can match the shade.",
+    "check": "a clearly blue object",
+    "hint": "Jeans, a towel, a bottle cap or packaging. Fill most of the frame with it.",
+    "clue": "Match found: the paint smeared on your door is blue.",
+    "kind": "blue",
+    "big": "BLUE PAINT",
+    "line": "The other car is blue."
+   },
+   {
+    "id": "chair",
+    "title": "The dent height",
+    "ask": "The lab measured the dent against a chair seat. Photograph a chair.",
+    "check": "a chair, stool, bench or seat",
+    "hint": "Any kitchen or desk chair works.",
+    "clue": "The dent is 18 inches off the ground, lower than a chair seat. Only a low car bumper sits that low.",
+    "kind": "any",
+    "big": "18 INCHES UP",
+    "line": "Dent is low: a small car's bumper."
+   },
+   {
+    "id": "glass",
+    "title": "The broken lens",
+    "ask": "Pieces of clear plastic were under your car. Photograph a glass, a jar or a bottle.",
+    "check": "a glass, jar, bottle, cup or other clear container",
+    "hint": "A drinking glass or a water bottle works.",
+    "clue": "Clear headlight lens pieces under your door. The other car cracked a headlight.",
+    "kind": "any",
+    "big": "CRACKED HEADLIGHT",
+    "line": "The other car cracked a headlight."
+   },
+   {
+    "id": "door",
+    "title": "The store camera",
+    "ask": "The store's camera watches the lot from the entrance. Photograph a door.",
+    "check": "a door, doorway or door handle",
+    "hint": "Any door in the house works.",
+    "clue": "The entrance camera shows a small blue car leaving the lot at 5:23 pm, one minute after the bump alert.",
+    "kind": "any",
+    "big": "LEFT AT 5:23 PM",
+    "line": "Small blue car left at 5:23 pm."
+   },
+   {
+    "id": "post",
+    "title": "The post",
+    "ask": "Someone posted online that night. Photograph a phone or any screen.",
+    "check": "a phone, tablet, TV, laptop or computer screen",
+    "hint": "Any screen works, on or off.",
+    "clue": "A neighborhood app post at 6:10 pm: \"How do you buff out blue paint and fix a cracked headlight? Asking for a friend.\"",
+    "kind": "any",
+    "big": "\"ASKING FOR A FRIEND\"",
+    "line": "Post at 6:10 pm about blue paint."
+   }
+  ],
+  "suspects": [
+   {
+    "id": "dana",
+    "name": "Dana Wells",
+    "role": "Parked on your driver's side",
+    "c": "#c84a5a",
+    "facts": [
+     "Drives a white minivan",
+     "Bumper sits 18 inches up",
+     "Was loading groceries at 5:20 pm",
+     "Hates tight parking spaces"
+    ],
+    "why": "Dana's minivan is white, and the paint on your door is blue."
+   },
+   {
+    "id": "gary",
+    "name": "Gary Moss",
+    "role": "Backed out without looking, says the cashier",
+    "c": "#6a7a86",
+    "facts": [
+     "Drives a lifted blue pickup",
+     "Bumper sits 28 inches off the ground",
+     "Left the lot at 5:25 pm",
+     "Has a dented tailgate already"
+    ],
+    "why": "Gary's lifted pickup bumper is 28 inches up, and the dent is only 18 inches off the ground."
+   },
+   {
+    "id": "lena",
+    "name": "Lena Ortiz",
+    "role": "Parked two spaces down",
+    "c": "#8a5fa8",
+    "facts": [
+     "Drives a small blue sedan",
+     "Bumper sits 18 inches up",
+     "Parking app: arrived at 5:35 pm",
+     "Headlights fine"
+    ],
+    "why": "Lena arrived at 5:35, but your car's bump alert went off at 5:22."
+   },
+   {
+    "id": "owen",
+    "name": "Owen Price",
+    "role": "17, got his license last month",
+    "c": "#2e8f84",
+    "facts": [
+     "Drives his mom's small blue hatchback",
+     "Bumper sits 18 inches up",
+     "Was at the store around 5 pm",
+     "Hasn't mentioned his cracked headlight"
+    ],
+    "why": ""
+   }
+  ]
  }
 ]

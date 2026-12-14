@@ -89,7 +89,7 @@ def scene(key, d, box):
 
 def big_scene(d, box, big, case):
     x0, y0, x1, y1 = box; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    bg = {"leak": "#14161f", "porch": "#1d2521", "fridge": "#2b2320", "goldrush": "#3a2614"}.get(case, "#1d1418")
+    bg = {"leak": "#14161f", "porch": "#1d2521", "fridge": "#2b2320", "goldrush": "#3a2614", "blackwater": "#1c2330", "charge": "#1e1a2e", "dent": "#1f2a33"}.get(case, "#1d1418")
     d.rectangle(box, fill=bg)
     for k in range(0, x1 - x0, 46): d.line((x0 + k, y0, x0 + k, y1), fill="#ffffff0d" if False else bg, width=1)
     d.rounded_rectangle((x0 + 30, y0 + 30, x1 - 30, y1 - 30), 18, outline="#62f0e2", width=4)
